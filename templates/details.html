@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.title }} - Movie Details</title>
+    <style>
+        body { background-color: #f2f2f2; font-family: 'Roboto', Arial, sans-serif; margin: 0; color: #333; }
+
+        /* Navigation */
+        .nav { background: #333545; padding: 15px 40px; color: white; display: flex; align-items: center; justify-content: space-between; }
+        .nav a { color: white; text-decoration: none; font-weight: bold; }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://image.tmdb.org/t/p/original{{ movie.backdrop_path }}');
+            background-size: cover;
+            background-position: center;
+            padding: 60px 40px;
+            color: white;
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+        }
+        .poster { width: 250px; border-radius: 12px; border: 4px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        /* Main Content */
+        .content { max-width: 900px; margin: -50px auto 40px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+        .trailer-box { width: 100%; height: 480px; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 30px; }
+
+        /* ⭐ Interactive 10-Star Rating */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            margin: 10px 0 20px;
+        }
+        .star-rating input { display: none; }
+        .star-rating label {
+            font-size: 30px; /* Slightly smaller to fit 10 stars */
+            color: #ccc;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #f84464;
+        }
+
+        .btn-post { background: #f84464; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; transition: 0.3s; }
+        .btn-post:hover { background: #d63654; }
+
+        /* Reviews */
+        .review-card { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .user-name { font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+        .star-display { color: #f84464; font-size: 14px; margin-bottom: 8px; }
+
+        input[type="text"], textarea {
+            width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <div style="font-size: 22px;">bookmyshow</div>
+    <a href="/">✕ Close</a>
+</div>
+
+<div class="hero">
+    <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="poster" alt="{{ movie.title }}">
+    <div style="max-width: 500px;">
+        <h1 style="margin:0; font-size: 38px;">{{ movie.title }}</h1>
+
+        <p style="font-size: 20px; color: #4CAF50; margin: 10px 0;">
+            ⭐ {{ display_rating }}/10
+            <span style="font-size: 14px; color: #bbb;">(User Influenced)</span>
+        </p>
+
+        <p style="opacity: 0.9;">{{ movie.runtime }}m • {{ movie.release_date }} • {{ movie.original_language|upper }}</p>
+    </div>
+</div>
+
+<div class="content">
+    {% if trailer %}
+    <h3>Trailer</h3>
+    <div class="trailer-box">
+        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/{{ trailer }}" frameborder="0" allowfullscreen></iframe>
+    </div>
+    {% endif %}
+
+    <h3>About the Movie</h3>
+    <p style="line-height: 1.6; color: #444; font-size: 15px;">{{ movie.overview }}</p>
+
+    <hr style="margin: 40px 0; border: 0; border-top: 1px solid #eee;">
+
+    <div style="background: #fdfdfd; padding: 25px; border-radius: 8px; border: 1px solid #f0f0f0;">
+        <h3 style="margin-top:0;">Add a Review</h3>
+        <form method="POST">
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            <label style="font-size: 14px; color: #666; font-weight: bold;">Rate out of 10:</label>
+            <div class="star-rating">
+                <input type="radio" id="star10" name="rating" value="10" required/><label for="star10">★</label>
+                <input type="radio" id="star9" name="rating" value="9" /><label for="star9">★</label>
+                <input type="radio" id="star8" name="rating" value="8" /><label for="star8">★</label>
+                <input type="radio" id="star7" name="rating" value="7" /><label for="star7">★</label>
+                <input type="radio" id="star6" name="rating" value="6" /><label for="star6">★</label>
+                <input type="radio" id="star5" name="rating" value="5" /><label for="star5">★</label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1">★</label>
+            </div>
+
+            <textarea name="comment" placeholder="What did you think of the movie?" required></textarea>
+            <button type="submit" class="btn-post">Submit Review</button>
+        </form>
+    </div>
+
+    <h3 style="margin-top:40px;">User Reviews</h3>
+    {% if reviews %}
+    {% for r in reviews[:15] %}
+    <div class="review-card">
+        <div class="user-name">{{ r.author }}</div>
+        <div class="star-display">
+            {% if r.user_rating %}
+            {% for i in range(r.user_rating|int) %}★{% endfor %}
+            <span style="color: #ccc;">{% for i in range(10 - r.user_rating|int) %}★{% endfor %}</span>
+            <span style="color: #666; margin-left: 10px;">{{ r.user_rating }}/10</span>
+            {% else %}
+            <span style="color: #999; font-size: 12px;">Professional Critic (TMDB)</span>
+            {% endif %}
+        </div>
+        <p style="color: #555; font-size: 14px; line-height: 1.5; margin: 0;">{{ r.content[:600] }}...</p>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color: #999;">No reviews yet. Be the first to share your thoughts!</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
